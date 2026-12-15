@@ -3,13 +3,63 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+  /* Light theme (shipping design tokens), as RGB channels. */
+  --c-bg: 238 241 238;
+  --c-surface: 255 255 255;
+  --c-surface-2: 241 244 241;
+  --c-surface-3: 231 235 231;
+  --c-border: 226 231 227;
+  --c-border-strong: 210 217 212;
+  --c-text: 22 32 27;
+  --c-text-2: 91 102 95;
+  --c-text-3: 139 149 142;
+  --c-accent: 16 160 90;
+  --c-accent-text: 13 124 70;
+  --c-accent-soft: rgba(16, 160, 90, 0.12);
+  --c-accent-contrast: 255 255 255;
+  --c-warn: 200 120 11;
+  --c-warn-text: 164 99 10;
+  --c-bad: 216 64 62;
+  --c-bad-text: 191 51 49;
+  --c-ski-strength: 16 160 90;
+  --c-ski-power: 74 95 214;
+  --c-ski-endurance: 200 120 11;
+  --shadow-card: 0 1px 3px rgba(20, 40, 30, 0.08);
+}
+
+/* Dark theme: follows the phone's own dark-mode setting. Same green accent,
+   nudged brighter so it reads on dark surfaces. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: 12 16 14;
+    --c-surface: 22 28 25;
+    --c-surface-2: 30 37 33;
+    --c-surface-3: 40 48 43;
+    --c-border: 41 49 44;
+    --c-border-strong: 60 70 64;
+    --c-text: 232 238 234;
+    --c-text-2: 166 177 170;
+    --c-text-3: 122 134 126;
+    --c-accent: 24 178 102;
+    --c-accent-text: 64 214 140;
+    --c-accent-soft: rgba(24, 178, 102, 0.16);
+    --c-accent-contrast: 255 255 255;
+    --c-warn: 224 146 40;
+    --c-warn-text: 240 172 76;
+    --c-bad: 232 92 89;
+    --c-bad-text: 246 124 120;
+    --c-ski-strength: 24 178 102;
+    --c-ski-power: 120 140 240;
+    --c-ski-endurance: 224 146 40;
+    --shadow-card: none;
+  }
 }
 
 html,
 body {
-  background-color: #eef1ee;
-  color: #16201b;
+  background-color: rgb(var(--c-bg));
+  color: rgb(var(--c-text));
   -webkit-tap-highlight-color: transparent;
   /* Prevent the iOS "rubber band" white flash and stop text auto-zoom. */
   overscroll-behavior-y: none;
@@ -62,4 +112,29 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* Exercise demo photos alternate start / finish on their own, like a slow
+   two-frame animation. The second frame fades in and out over the first. */
+@keyframes demoFlip {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.demo-flip {
+  animation: demoFlip 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-flip {
+    animation: none;
+    opacity: 0;
+  }
 }

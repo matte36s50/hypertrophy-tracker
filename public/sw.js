@@ -8,7 +8,7 @@
 //    code from a previous deploy, which broke tab switches after an update.
 // Bump CACHE_VERSION whenever you want to force clients to refetch everything.
 
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE_NAME = `hypertrophy-${CACHE_VERSION}`;
 
 // App shell URLs to pre-cache on install so the app opens offline.

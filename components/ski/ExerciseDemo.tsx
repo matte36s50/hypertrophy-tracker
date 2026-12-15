@@ -18,28 +18,46 @@ export function ExerciseDemo({
   const srcs = custom?.length ? custom : exercise.imageUrls;
   const source = custom?.length ? undefined : exercise.imageSource;
   const credit = source?.credit;
-  const [frame, setFrame] = useState(0);
-  const src = srcs[Math.min(frame, srcs.length - 1)];
+  // "auto" cross-fades start ↔ end on a loop; tapping pauses on the start,
+  // then the end, then goes back to auto.
+  const [mode, setMode] = useState<"auto" | 0 | 1>("auto");
+  const two = srcs.length > 1;
+  const aspect = compact ? "aspect-[16/9]" : "aspect-[3/2]";
+  const label =
+    mode === "auto" ? "Start ↔ end · tap to pause" : mode === 0 ? "Start · tap" : "End · tap";
 
   return (
     <div className="overflow-hidden rounded-row border border-border bg-surface-2">
-      {src ? (
+      {srcs[0] ? (
         <button
           type="button"
-          onClick={() => setFrame((f) => (f + 1) % srcs.length)}
-          className="relative block w-full"
-          aria-label="Show the other position"
+          onClick={() =>
+            two && setMode((m) => (m === "auto" ? 0 : m === 0 ? 1 : "auto"))
+          }
+          className={`relative block w-full overflow-hidden ${aspect}`}
+          aria-label={two ? "Pause or step through the start and end positions" : exercise.name}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={src}
-            alt={`${exercise.name} — ${frame === 0 ? "start" : "end"} position`}
-            className={`w-full bg-white object-contain ${compact ? "aspect-[16/7]" : "aspect-video"}`}
+            src={srcs[0]}
+            alt={`${exercise.name}, start position`}
+            className="absolute inset-0 h-full w-full object-cover"
             loading="lazy"
           />
-          {srcs.length > 1 && (
+          {two && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={srcs[1]}
+              alt={`${exercise.name}, end position`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                mode === "auto" ? "demo-flip" : mode === 1 ? "opacity-100" : "opacity-0"
+              }`}
+              loading="lazy"
+            />
+          )}
+          {two && (
             <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-white">
-              {frame === 0 ? "Start" : "End"} · tap to flip
+              {label}
             </span>
           )}
         </button>

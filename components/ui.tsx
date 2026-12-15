@@ -88,38 +88,84 @@ export function Pill({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Segmented progress bar with optional landmark ticks (MEV / MAV).
-export function VolumeBar({
+// Weekly-volume bar graded against the RP landmarks. The track is shaded in
+// zones (below MEV, MEV→MAV, MAV→MRV, past MRV), the fill shows this week's
+// sets, and each landmark's number sits directly under its own tick.
+export function ZoneBar({
   value,
-  max,
-  ticks = [],
+  mev,
+  mav,
+  mrv,
   colorClass,
-  height = 10,
+  height = 12,
 }: {
   value: number;
-  max: number;
-  ticks?: { at: number; label: string }[];
+  mev: number;
+  mav: number;
+  mrv: number;
   colorClass: string;
   height?: number;
 }) {
-  const pct = Math.min(100, (value / max) * 100);
+  // Leave a little room past MRV so "over MRV" is visible, and grow the scale
+  // if this week's sets run further than that.
+  const max = Math.max(Math.ceil(mrv * 1.15), value);
+  const at = (n: number) => Math.min(100, (n / max) * 100);
+  const pct = at(value);
+  const zones = [
+    { from: 0, to: mev, cls: "bg-warn/15" },
+    { from: mev, to: mav, cls: "bg-accent/15" },
+    { from: mav, to: mrv, cls: "bg-accent/30" },
+    { from: mrv, to: max, cls: "bg-bad/15" },
+  ];
+  const ticks = [
+    { n: mev, label: "MEV" },
+    { n: mav, label: "MAV" },
+    { n: mrv, label: "MRV" },
+  ];
   return (
-    <div
-      className="relative w-full overflow-hidden rounded-full bg-surface-3"
-      style={{ height }}
-    >
+    <div>
       <div
-        className={`h-full rounded-full transition-[width] duration-300 ease-out ${colorClass}`}
-        style={{ width: `${pct}%` }}
-      />
-      {ticks.map((tk) => (
+        className="relative w-full overflow-hidden rounded-full bg-surface-3"
+        style={{ height }}
+        role="img"
+        aria-label={`${value} sets. MEV ${mev}, MAV ${mav}, MRV ${mrv}.`}
+      >
+        {zones.map((z) => (
+          <div
+            key={z.from}
+            className={`absolute inset-y-0 ${z.cls}`}
+            style={{ left: `${at(z.from)}%`, width: `${at(z.to) - at(z.from)}%` }}
+          />
+        ))}
         <div
-          key={tk.label}
-          title={tk.label}
-          className="absolute -top-0.5 -bottom-0.5 w-0.5 bg-black/25"
-          style={{ left: `${Math.min(100, (tk.at / max) * 100)}%` }}
+          className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-300 ease-out ${colorClass}`}
+          style={{ width: `${pct}%` }}
         />
-      ))}
+        {ticks.map((t) => (
+          <div
+            key={t.label}
+            className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-surface"
+            style={{ left: `${at(t.n)}%` }}
+          />
+        ))}
+      </div>
+      {/* Labels pinned under their ticks (edge labels anchored inward). */}
+      <div className="relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums text-text-3">
+        {ticks.map((t) => {
+          const left = at(t.n);
+          const shift =
+            left < 12 ? "translate-x-0" : left > 88 ? "-translate-x-full" : "-translate-x-1/2";
+          return (
+            <span
+              key={t.label}
+              className={`absolute top-0 whitespace-nowrap ${shift}`}
+              style={{ left: `${left}%` }}
+            >
+              {t.label} {t.n}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }

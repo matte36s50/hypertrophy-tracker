@@ -59,7 +59,7 @@ export function RestTimerBar() {
               </button>
             </div>
             {/* Countdown track — drains smoothly as the rest ticks away. */}
-            <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-black/10">
+            <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-surface-3">
               <div
                 className="h-full rounded-full bg-accent"
                 style={{ width: `${pct}%`, transition: "width 1s linear" }}

@@ -17,6 +17,8 @@ import {
 import { SetLogSheet, type SetLogValues } from "@/components/SetLogSheet";
 import { SwapSheet } from "@/components/SwapSheet";
 import { WorkoutCompleteSheet } from "@/components/WorkoutCompleteSheet";
+import { DemoThumb } from "@/components/DemoThumb";
+import { exerciseImage } from "@/lib/exerciseImages";
 import { getExercise } from "@/lib/exercises";
 import { setExerciseSets, swapExerciseInSplit } from "@/lib/plan";
 import { finishSession, finishedSessionForDay } from "@/lib/sessions";
@@ -60,6 +62,8 @@ export default function TodayPage() {
   const [swapId, setSwapId] = useState<string | null>(null);
   // Whether the workout-complete celebration sheet is showing.
   const [showComplete, setShowComplete] = useState(false);
+  // Finished exercises fold down to one line; these are the ones re-opened.
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const now = new Date();
   const weekday = now.getDay();
@@ -209,6 +213,20 @@ export default function TodayPage() {
     update((d) => setExerciseSets(d, day.key, swapId, sets));
   }
 
+  // The first exercise (in plan order) that still has sets to log.
+  const upNextId = day.exercises.find(
+    (e) => todaysLogsForExercise(data, e.exerciseId).length < e.sets,
+  )?.exerciseId;
+
+  function toggleExpanded(id: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   const sheetExercise = sheet ? getExercise(sheet.exerciseId) : null;
   const swapExercise = swapId ? getExercise(swapId) : null;
   const swapSets =
@@ -305,11 +323,71 @@ export default function TodayPage() {
           const complete = logs.length >= item.sets;
           // Most recent log (any day) — shown on empty rows as "what to beat".
           const last = lastLogForExercise(data, item.exerciseId);
+          const img = exerciseImage(item.exerciseId);
+          const isUpNext = item.exerciseId === upNextId;
+          const folded = complete && !expanded.has(item.exerciseId);
+          // Only the up-next exercise lists every remaining set; the others
+          // show just their next empty set so the screen stays short.
+          const visibleSlots = isUpNext || complete ? slots : Math.min(slots, logs.length + 1);
+          const topSet = logs.reduce<SetLog | null>(
+            (best, l) => (!best || l.weight * l.reps > best.weight * best.reps ? l : best),
+            null,
+          );
+
+          if (folded) {
+            return (
+              <button
+                key={item.exerciseId}
+                type="button"
+                onClick={() => toggleExpanded(item.exerciseId)}
+                className="press flex w-full items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5 text-left shadow-card"
+                aria-label={`${ex.name}, done. Show sets`}
+              >
+                {img && <DemoThumb start={img.start} alt="" size={40} className="opacity-80" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14.5px] font-extrabold text-text">
+                    {ex.name}
+                  </span>
+                  {topSet && (
+                    <span className="block text-[12.5px] font-semibold tabular-nums text-text-3">
+                      Best {formatWeight(topSet.weight)} {data.unit} × {topSet.reps}
+                    </span>
+                  )}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-[5px] text-[13px] font-extrabold tabular-nums text-accent-text">
+                  <span className="flex h-[17px] w-[17px] items-center justify-center rounded-full bg-accent text-accent-contrast">
+                    <IconCheck s={10} />
+                  </span>
+                  {logs.length}/{item.sets}
+                </span>
+                <span className="shrink-0 rotate-90 text-text-3">
+                  <IconChevron s={14} />
+                </span>
+              </button>
+            );
+          }
 
           return (
-            <Card key={item.exerciseId}>
+            <Card
+              key={item.exerciseId}
+              className={isUpNext ? "border-accent ring-1 ring-accent" : ""}
+            >
+              {isUpNext && (
+                <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-[3px] text-[11px] font-extrabold uppercase tracking-[0.06em] text-accent-text">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  {logs.length === 0 ? "Up next" : "In progress"}
+                </div>
+              )}
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                {img && (
+                  <DemoThumb
+                    start={img.start}
+                    end={isUpNext ? img.end : undefined}
+                    alt={`${ex.name} demo`}
+                    size={isUpNext ? 64 : 52}
+                  />
+                )}
+                <div className="min-w-0 flex-1">
                   <h2 className="text-[17.5px] font-extrabold tracking-[-0.01em]">
                     {ex.name}
                   </h2>
@@ -319,18 +397,23 @@ export default function TodayPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  <span
-                    className={`inline-flex items-center gap-[5px] text-[13.5px] font-extrabold tabular-nums ${
-                      complete ? "text-accent-text" : "text-text-2"
-                    }`}
-                  >
-                    {complete && (
+                  {complete ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleExpanded(item.exerciseId)}
+                      className="inline-flex items-center gap-[5px] text-[13.5px] font-extrabold tabular-nums text-accent-text"
+                      aria-label="Fold this exercise"
+                    >
                       <span className="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">
                         <IconCheck s={10} />
                       </span>
-                    )}
-                    {logs.length}/{item.sets}
-                  </span>
+                      {logs.length}/{item.sets}
+                    </button>
+                  ) : (
+                    <span className="text-[13.5px] font-extrabold tabular-nums text-text-2">
+                      {logs.length}/{item.sets}
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => setSwapId(item.exerciseId)}
@@ -374,7 +457,7 @@ export default function TodayPage() {
               )}
 
               <div className="mt-3 flex flex-col gap-2">
-                {Array.from({ length: slots }).map((_, i) => {
+                {Array.from({ length: visibleSlots }).map((_, i) => {
                   const log = logs[i];
                   const setNumber = i + 1;
                   if (log) {
@@ -431,7 +514,14 @@ export default function TodayPage() {
                   );
                 })}
 
+                {visibleSlots < slots && (
+                  <p className="px-1 text-[12.5px] font-semibold text-text-3">
+                    {slots - visibleSlots} more {slots - visibleSlots === 1 ? "set" : "sets"} after this
+                  </p>
+                )}
+
                 {/* Add an extra set beyond the plan. */}
+                {visibleSlots >= slots && (
                 <button
                   type="button"
                   onClick={() => openAdd(item.exerciseId, slots + 1)}
@@ -439,6 +529,7 @@ export default function TodayPage() {
                 >
                   <IconPlus s={15} /> Add set
                 </button>
+                )}
               </div>
             </Card>
           );
