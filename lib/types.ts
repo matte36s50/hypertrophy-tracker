@@ -1,4 +1,5 @@
 import type { SkiProgram } from "./ski/types";
+import type { SnoreProgram } from "./snore/types";
 
 // Core domain types for the app. These describe the "shape" of our data and
 // are shared everywhere so the editor can catch mistakes for us.
@@ -106,5 +107,7 @@ export interface AppData {
   sessions: WorkoutSession[];
   // The Pre-Ski Season program, or null when it hasn't been started.
   ski: SkiProgram | null;
+  // The anti-snoring exercise program, or null when it hasn't been started.
+  snore: SnoreProgram | null;
 }
 

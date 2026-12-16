@@ -32,6 +32,10 @@ function migrate(data: AppData): AppData {
   if (data.ski === undefined) {
     data = { ...data, ski: null };
   }
+  // v4 -> v5: added the optional anti-snoring program. Not started yet.
+  if (data.snore === undefined) {
+    data = { ...data, snore: null };
+  }
   return { ...data, version: CURRENT_VERSION };
 }
 
