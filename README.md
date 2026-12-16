@@ -32,7 +32,7 @@ Nippard-style exercise tiers.
   0–10 knee-pain tracking and flagging rules), interval timers, per-set logging
   and a progress view. Its logs are kept apart from the hypertrophy split, so
   they don't affect RP volume or progression. Exercise image sources:
-  `docs/ski-exercise-images.md`.
+  `docs/ski-exercise-images.md` and `docs/lifting-exercise-images.md`.
 - **Phase 5 (optional):** cloud sync + login.
 
 ## Run locally

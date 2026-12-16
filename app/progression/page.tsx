@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useAppData } from "@/components/DataProvider";
-import { Card, PageHeader, SectionLabel, VolumeBar, formatWeight } from "@/components/ui";
+import { Card, PageHeader, SectionLabel, ZoneBar, formatWeight } from "@/components/ui";
 import { IconArrowUp, IconFlame } from "@/components/icons";
 import { MUSCLE_LABELS, MUSCLE_ORDER, VOLUME_LANDMARKS } from "@/lib/muscles";
 import { statusForSets, weeklyVolume } from "@/lib/volume";
@@ -48,7 +48,7 @@ function MiniRing({ frac, size = 22 }: { frac: number; size?: number }) {
         cy={size / 2}
         r={r}
         fill="none"
-        stroke="rgba(0,0,0,0.12)"
+        className="stroke-surface-3"
         strokeWidth={3.5}
       />
       <circle
@@ -74,6 +74,10 @@ export default function ProgressionPage() {
     for (const v of weeklyVolume(data)) map[v.muscle] = v.sets;
     return map;
   }, [data]);
+
+  // Muscles with sets this week get full cards; the rest share one list.
+  const trained = MUSCLE_ORDER.filter((m) => (volumeMap[m] ?? 0) > 0);
+  const untrained = MUSCLE_ORDER.filter((m) => (volumeMap[m] ?? 0) === 0);
 
   const nudges = useMemo(() => progressionNudges(data), [data]);
   const deload = useMemo(() => deloadAdvice(data), [data]);
@@ -184,91 +188,125 @@ export default function ProgressionPage() {
       {/* --- Weekly volume vs RP landmarks --- */}
       <SectionLabel>Weekly volume · this week</SectionLabel>
 
-      {/* Plain-English primer on the RP volume landmarks the bars are graded
-          against, so the MEV / MAV / MRV ticks aren't just jargon. */}
-      <Card className="mb-3">
-        <h3 className="text-[14px] font-extrabold text-text">
-          What do MEV, MAV &amp; MRV mean?
-        </h3>
-        <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-text-2">
-          These are weekly working-set targets per muscle, from Renaissance
-          Periodization.
-        </p>
-        <ul className="mt-2.5 flex flex-col gap-2">
-          <li className="flex gap-2.5">
-            <span className="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-warn" />
-            <span className="text-[13px] leading-relaxed text-text-2">
-              <b className="font-bold text-text">MEV — Minimum Effective Volume.</b>{" "}
-              The fewest sets that still build muscle. Below this you&apos;re
-              maintaining, not growing.
-            </span>
-          </li>
-          <li className="flex gap-2.5">
-            <span className="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-accent" />
-            <span className="text-[13px] leading-relaxed text-text-2">
-              <b className="font-bold text-text">MAV — Maximum Adaptive Volume.</b>{" "}
-              The productive sweet spot most weeks should land in.
-            </span>
-          </li>
-          <li className="flex gap-2.5">
-            <span className="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-bad" />
-            <span className="text-[13px] leading-relaxed text-text-2">
-              <b className="font-bold text-text">MRV — Maximum Recoverable Volume.</b>{" "}
-              The most you can recover from. Past this, extra sets hurt more than
-              they help.
-            </span>
-          </li>
-        </ul>
-        <p className="mt-2.5 text-[12.5px] font-medium leading-relaxed text-text-3">
-          Aim to sit between MEV and MAV, then creep toward MRV across a training
-          block.
-        </p>
-      </Card>
+      {/* Plain-English primer on the RP landmarks, folded away behind "?" so
+          it doesn't push the bars down every visit. */}
+      <details className="group mb-3 rounded-card border border-border bg-surface shadow-card">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="text-[13.5px] font-bold text-text-2">
+            What do MEV, MAV &amp; MRV mean?
+          </span>
+          <span
+            aria-hidden
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[13px] font-extrabold text-text-2 group-open:bg-accent-soft group-open:text-accent-text"
+          >
+            ?
+          </span>
+        </summary>
+        <div className="px-4 pb-4">
+          <p className="text-[13px] font-medium leading-relaxed text-text-2">
+            Weekly working-set targets per muscle, from Renaissance Periodization.
+            The bar is shaded by zone.
+          </p>
+          <ul className="mt-2.5 flex flex-col gap-2">
+            <li className="flex gap-2.5">
+              <span className="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-warn" />
+              <span className="text-[13px] leading-relaxed text-text-2">
+                <b className="font-bold text-text">MEV, Minimum Effective Volume.</b>{" "}
+                The fewest sets that still build muscle. Below this you&apos;re
+                maintaining, not growing.
+              </span>
+            </li>
+            <li className="flex gap-2.5">
+              <span className="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-accent" />
+              <span className="text-[13px] leading-relaxed text-text-2">
+                <b className="font-bold text-text">MAV, Maximum Adaptive Volume.</b>{" "}
+                The productive sweet spot most weeks should land in.
+              </span>
+            </li>
+            <li className="flex gap-2.5">
+              <span className="mt-[5px] h-[7px] w-[7px] shrink-0 rounded-full bg-bad" />
+              <span className="text-[13px] leading-relaxed text-text-2">
+                <b className="font-bold text-text">MRV, Maximum Recoverable Volume.</b>{" "}
+                The most you can recover from. Past this, extra sets hurt more than
+                they help.
+              </span>
+            </li>
+          </ul>
+          <p className="mt-2.5 text-[12.5px] font-medium leading-relaxed text-text-3">
+            Aim to sit between MEV and MAV, then creep toward MRV across a training
+            block.
+          </p>
+        </div>
+      </details>
 
-      <div className="flex flex-col gap-3">
-        {MUSCLE_ORDER.map((muscle) => {
-          const sets = volumeMap[muscle] ?? 0;
-          const lm = VOLUME_LANDMARKS[muscle];
-          const status = statusForSets(muscle, sets);
-          const s = statusStyle(status);
-          return (
-            <Card key={muscle}>
-              <div className="mb-2.5 flex items-baseline justify-between">
-                <h3 className="text-[15.5px] font-extrabold text-text">
-                  {MUSCLE_LABELS[muscle]}
-                </h3>
-                <span className="text-sm font-bold tabular-nums text-text-2">
-                  {sets}
-                  <span className="font-semibold text-text-3"> / {lm.mav} sets</span>
-                </span>
-              </div>
+      {trained.length > 0 && (
+        <div className="flex flex-col gap-3">
+          {trained.map((muscle) => {
+            const sets = volumeMap[muscle] ?? 0;
+            const lm = VOLUME_LANDMARKS[muscle];
+            const status = statusForSets(muscle, sets);
+            const s = statusStyle(status);
+            return (
+              <Card key={muscle}>
+                <div className="mb-2.5 flex items-baseline justify-between">
+                  <h3 className="text-[15.5px] font-extrabold text-text">
+                    {MUSCLE_LABELS[muscle]}
+                  </h3>
+                  <span className="text-sm font-bold tabular-nums text-text-2">
+                    {sets}
+                    <span className="font-semibold text-text-3"> sets</span>
+                  </span>
+                </div>
 
-              <VolumeBar
-                value={sets}
-                max={lm.mrv}
-                colorClass={s.fill}
-                ticks={[
-                  { at: lm.mev, label: "MEV" },
-                  { at: lm.mav, label: "MAV" },
-                ]}
-              />
+                <ZoneBar
+                  value={sets}
+                  mev={lm.mev}
+                  mav={lm.mav}
+                  mrv={lm.mrv}
+                  colorClass={s.fill}
+                />
 
-              <div className="mt-1.5 flex justify-between text-[11px] font-semibold tabular-nums text-text-3">
-                <span>MEV {lm.mev}</span>
-                <span>MAV {lm.mav}</span>
-                <span>MRV {lm.mrv}</span>
-              </div>
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${s.dot}`} />
+                  <span className={`text-[13px] font-bold ${s.text}`}>
+                    {STATUS_TEXT[status]}
+                  </span>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
 
-              <div className="mt-2.5 flex items-center gap-1.5">
-                <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${s.dot}`} />
-                <span className={`text-[13px] font-bold ${s.text}`}>
-                  {STATUS_TEXT[status]}
-                </span>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+      {/* Muscles with no sets yet this week, as one compact list. */}
+      {untrained.length > 0 && (
+        <Card className="mt-3 !p-0">
+          <div className="px-4 pt-3.5 pb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-text-3">
+            Not trained yet this week
+          </div>
+          <ul className="divide-y divide-border">
+            {untrained.map((muscle) => {
+              const lm = VOLUME_LANDMARKS[muscle];
+              return (
+                <li
+                  key={muscle}
+                  className="flex items-center justify-between px-4 py-2.5"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-warn" />
+                    <span className="text-[14px] font-bold text-text">
+                      {MUSCLE_LABELS[muscle]}
+                    </span>
+                  </span>
+                  <span className="text-[12.5px] font-semibold tabular-nums text-text-3">
+                    MEV {lm.mev} sets
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

@@ -1,34 +1,42 @@
 import type { Config } from "tailwindcss";
 
-// Design tokens for the "Light + Green" redesign. These are the shipping
-// values from the design handoff (README → Design Tokens). The app is
-// light-theme only; a dark palette exists in the handoff but isn't shipped.
+// Design tokens for the "Light + Green" design, plus a matching dark theme.
+// Values live as CSS variables in app/globals.css; the dark set switches on
+// automatically when the phone is in dark mode.
 const config: Config = {
+  darkMode: "media",
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
+      // Each colour reads a CSS variable (RGB channels) set in globals.css, so
+      // the same class names serve both the light and the dark theme, and
+      // opacity modifiers like bg-warn/10 keep working.
       colors: {
-        bg: "#eef1ee", // app background behind cards
-        surface: "#ffffff", // card background
-        "surface-2": "#f1f4f1", // inset rows, inputs, secondary buttons
-        "surface-3": "#e7ebe7", // progress-bar tracks, icon chips
-        border: "#e2e7e3", // default 1px card/row border
-        "border-strong": "#d2d9d4", // dashed outlines, grab handle
-        text: "#16201b", // primary text / numbers
-        "text-2": "#5b665f", // secondary text, meta lines
-        "text-3": "#8b958e", // tertiary labels, captions
-        accent: "#10a05a", // primary buttons, active nav, fills, rings
-        "accent-text": "#0d7c46", // accent text readable on light surfaces
-        "accent-soft": "rgba(16,160,90,0.12)", // accent tint backgrounds
-        "accent-contrast": "#ffffff", // text/icons on a solid accent fill
-        good: "#10a05a", // "in range" status
-        warn: "#c8780b", // below MEV / near MRV fill
-        "warn-text": "#a4630a", // readable warn text
-        bad: "#d8403e", // over MRV, delete actions
-        "bad-text": "#bf3331", // readable bad text
+        bg: "rgb(var(--c-bg) / <alpha-value>)", // app background behind cards
+        surface: "rgb(var(--c-surface) / <alpha-value>)", // card background
+        "surface-2": "rgb(var(--c-surface-2) / <alpha-value>)", // inset rows, inputs
+        "surface-3": "rgb(var(--c-surface-3) / <alpha-value>)", // bar tracks, icon chips
+        border: "rgb(var(--c-border) / <alpha-value>)", // default 1px border
+        "border-strong": "rgb(var(--c-border-strong) / <alpha-value>)", // dashed outlines
+        text: "rgb(var(--c-text) / <alpha-value>)", // primary text / numbers
+        "text-2": "rgb(var(--c-text-2) / <alpha-value>)", // secondary text
+        "text-3": "rgb(var(--c-text-3) / <alpha-value>)", // tertiary labels
+        accent: "rgb(var(--c-accent) / <alpha-value>)", // primary buttons, fills
+        "accent-text": "rgb(var(--c-accent-text) / <alpha-value>)", // accent text
+        "accent-soft": "var(--c-accent-soft)", // accent tint backgrounds
+        "accent-contrast": "rgb(var(--c-accent-contrast) / <alpha-value>)", // on accent
+        good: "rgb(var(--c-accent) / <alpha-value>)", // "in range" status
+        warn: "rgb(var(--c-warn) / <alpha-value>)", // below MEV / near MRV
+        "warn-text": "rgb(var(--c-warn-text) / <alpha-value>)",
+        bad: "rgb(var(--c-bad) / <alpha-value>)", // over MRV, delete
+        "bad-text": "rgb(var(--c-bad-text) / <alpha-value>)",
+        // Ski session types (calendar colour key).
+        "ski-strength": "rgb(var(--c-ski-strength) / <alpha-value>)",
+        "ski-power": "rgb(var(--c-ski-power) / <alpha-value>)",
+        "ski-endurance": "rgb(var(--c-ski-endurance) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
@@ -43,7 +51,7 @@ const config: Config = {
       },
       boxShadow: {
         // Card elevation (light theme only).
-        card: "0 1px 3px rgba(20,40,30,0.08)",
+        card: "var(--shadow-card)",
         // Dropdowns / popovers.
         pop: "0 12px 32px rgba(0,0,0,0.25)",
         // Bottom sheets.

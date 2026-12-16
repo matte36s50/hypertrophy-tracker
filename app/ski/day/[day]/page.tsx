@@ -8,6 +8,8 @@ import { useRestTimer } from "@/components/RestTimerProvider";
 import { Card, SectionLabel, formatWeight } from "@/components/ui";
 import { IconCheck, IconChevron, IconPlus } from "@/components/icons";
 import { ExerciseDemo } from "@/components/ski/ExerciseDemo";
+import { DemoThumb } from "@/components/DemoThumb";
+import { useCustomImages } from "@/lib/ski/customImages";
 import { IntervalTimerSheet } from "@/components/ski/IntervalTimerSheet";
 import { PainSheet } from "@/components/ski/PainSheet";
 import { SkiSetSheet, type SkiSetValues } from "@/components/ski/SkiSetSheet";
@@ -269,10 +271,12 @@ function ItemCard({
   onTimer: (spec: IntervalSpec, onDone: () => void) => void;
 }) {
   const [showDemo, setShowDemo] = useState(false);
+  const customImages = useCustomImages();
   const { plan, replaced } = effectivePlan(program, item);
   const ex = getSkiExercise(plan.exerciseId);
   const original = getSkiExercise(item.exerciseId);
   if (!ex) return null;
+  const thumbSrcs = customImages[ex.id]?.length ? customImages[ex.id] : ex.imageUrls;
   const track = plan.track ?? ex.tracking;
   // Warm-up check-offs are tagged so an exercise that's also in the main
   // session (e.g. Dead Bug on Strength 2 days) keeps separate slots.
@@ -288,7 +292,17 @@ function ItemCard({
   return (
     <Card className={flag ? "border-warn" : ""}>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        {thumbSrcs[0] && (
+          <button
+            type="button"
+            onClick={() => setShowDemo((v) => !v)}
+            aria-label={showDemo ? "Hide demo" : "Show demo"}
+            className="press shrink-0"
+          >
+            <DemoThumb start={thumbSrcs[0]} end={thumbSrcs[1]} alt={ex.name} size={60} />
+          </button>
+        )}
+        <div className="min-w-0 flex-1">
           <h2 className="text-[16.5px] font-extrabold tracking-[-0.01em]">{ex.name}</h2>
           {replaced && original && (
             <p className="text-[12.5px] font-semibold text-text-3 line-through decoration-text-3/60">

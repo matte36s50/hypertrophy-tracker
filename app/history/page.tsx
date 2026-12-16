@@ -112,14 +112,14 @@ export default function HistoryPage() {
         <SectionLabel className="mb-1">
           Top set weight ({data.unit})
         </SectionLabel>
-        <LineChart points={weightPoints} unit={data.unit} color="#10a05a" />
+        <LineChart points={weightPoints} unit={data.unit} />
       </Card>
 
       <Card className="mb-3">
         <SectionLabel className="mb-1">
           Total volume ({data.unit} × reps)
         </SectionLabel>
-        <LineChart points={volumePoints} color="#5b665f" />
+        <LineChart points={volumePoints} tone="muted" />
       </Card>
 
       {/* Recent sessions */}
