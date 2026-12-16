@@ -461,8 +461,8 @@ function Evidence({ defaultOpen = false }: { defaultOpen?: boolean }) {
           <p>
             <b className="text-text">Other studies.</b> A 2018 meta-analysis
             found snoring loudness scores fell from 8.2 to 4.0 out of 10 across
-            80 people. A 2020 Cochrane review was more cautious: the trials
-            are small and short, the exercises probably make snoring slightly
+            80 people. A 2020 Cochrane review, of people with sleep apnea, was
+            more cautious: the trials are small and short, the exercises probably make snoring slightly
             quieter and reduce daytime sleepiness, and they may not change how
             often you snore.
           </p>
