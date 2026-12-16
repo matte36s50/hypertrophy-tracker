@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { DataProvider } from "@/components/DataProvider";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
@@ -7,9 +7,14 @@ import { RestTimerProvider } from "@/components/RestTimerProvider";
 import { AppShell } from "@/components/AppShell";
 
 // Ship font: Hanken Grotesk (weights 400–800), exposed as --font-sans.
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// Stored in the repo rather than loaded with next/font/google, which downloads
+// it from Google Fonts at build time; Google sometimes answers with file URLs
+// Next can't parse, which failed a production build. The file is Google Fonts'
+// latin subset of the variable font (v3.013), the same file the app used
+// before. Licence: SIL OFL 1.1, in app/fonts/OFL.txt.
+const hanken = localFont({
+  src: "./fonts/HankenGrotesk-latin-wght.woff2",
+  weight: "400 800",
   variable: "--font-sans",
   display: "swap",
 });

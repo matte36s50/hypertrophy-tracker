@@ -46,6 +46,7 @@ npm run dev      # open http://localhost:3000
 
 ```
 app/                 screens (Today, Progression, History, Library)
+  fonts/             Hanken Grotesk (variable, latin subset) + its OFL licence
 components/          UI building blocks + DataProvider + nav + SW registrar
 lib/                 training logic & data
   types.ts           shared data shapes
