@@ -12,5 +12,6 @@ export function makeDefaultData(): AppData {
     logs: [],
     sessions: [],
     ski: null,
+    snore: null,
   };
 }

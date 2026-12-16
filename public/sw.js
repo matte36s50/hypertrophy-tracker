@@ -21,6 +21,8 @@ const PRECACHE_URLS = [
   "/ski",
   "/ski/progress",
   "/ski/images",
+  "/snore",
+  "/snore/session",
   "/manifest.webmanifest",
 ];
 

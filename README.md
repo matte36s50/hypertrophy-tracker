@@ -56,6 +56,8 @@ lib/                 training logic & data
   volume.ts          weekly set-count + status helpers
   ski/               Pre-Ski program: exercises, sessions, schedule, knee rules,
                      on-device custom images (IndexedDB)
+  snore/             Snore training: trial-based mouth/throat exercises,
+                     twice-daily sessions, streak + freeze rules, reminders
   storage/           StorageAdapter interface + localStorage implementation
 public/              manifest, service worker (sw.js), app icons,
                      exercise-images/ (bundled from free-exercise-db, Unlicense)

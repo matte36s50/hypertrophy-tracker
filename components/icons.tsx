@@ -80,3 +80,29 @@ export const IconFlame = ({ s }: IconProps) => (
     <path d="M12 2c1 3-1 4-1 6 0 1 .8 2 2 2 .5-1 .6-1.6.6-2.5C16 10 17 12.5 17 15a5 5 0 1 1-10 0c0-2.6 1.6-4.4 3-6 1-1.2 2-3.2 2-7z" />
   </Ic>
 );
+
+// Snore tab.
+export const IconMoon = ({ s }: IconProps) => (
+  <Ic s={s} d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" />
+);
+export const IconSnowflake = ({ s }: IconProps) => (
+  <Ic s={s} d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l3.2-.4L6 7.2M20 13.5l-3.2.4 1.2 2.9M4 13.5l3.2.4L6 16.8M20 10.5l-3.2-.4L18 7.2" />
+);
+export const IconX = ({ s }: IconProps) => <Ic s={s} d="M6 6l12 12M18 6L6 18" />;
+export const IconPlay = ({ s }: IconProps) => (
+  <Ic s={s} fill="currentColor">
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" />
+  </Ic>
+);
+export const IconPause = ({ s }: IconProps) => (
+  <Ic s={s} fill="currentColor">
+    <rect x="6" y="5" width="4" height="14" rx="1.2" />
+    <rect x="14" y="5" width="4" height="14" rx="1.2" />
+  </Ic>
+);
+export const IconBell = ({ s }: IconProps) => (
+  <Ic s={s} d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />
+);
+export const IconLock = ({ s }: IconProps) => (
+  <Ic s={s} d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+);

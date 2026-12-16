@@ -37,6 +37,9 @@ const config: Config = {
         "ski-strength": "rgb(var(--c-ski-strength) / <alpha-value>)",
         "ski-power": "rgb(var(--c-ski-power) / <alpha-value>)",
         "ski-endurance": "rgb(var(--c-ski-endurance) / <alpha-value>)",
+        // Snore tab: streak flame and streak freezes.
+        streak: "rgb(var(--c-streak) / <alpha-value>)",
+        freeze: "rgb(var(--c-freeze) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],

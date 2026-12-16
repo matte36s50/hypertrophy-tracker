@@ -19,6 +19,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     scroller.current?.scrollTo(0, 0);
   }, [pathname]);
 
+  // A snore session is a focused, full-screen lesson: no tab bar.
+  const focus = pathname.startsWith("/snore/session");
+
   return (
     <div className="flex h-full flex-col">
       <div className="relative min-h-0 flex-1">
@@ -26,13 +29,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ref={scroller}
           className="h-full overflow-y-auto overscroll-y-contain"
         >
-          <div className="mx-auto w-full max-w-md px-4 pb-28 pt-6">
+          <div
+            className={`mx-auto w-full max-w-md px-4 pt-6 ${focus ? "h-full pb-8" : "pb-28"}`}
+          >
             {children}
           </div>
         </main>
         <RestTimerBar />
       </div>
-      <BottomNav />
+      {!focus && <BottomNav />}
     </div>
   );
 }

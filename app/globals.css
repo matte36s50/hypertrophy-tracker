@@ -25,6 +25,8 @@
   --c-ski-strength: 16 160 90;
   --c-ski-power: 74 95 214;
   --c-ski-endurance: 200 120 11;
+  --c-streak: 240 124 20;
+  --c-freeze: 46 132 222;
   --shadow-card: 0 1px 3px rgba(20, 40, 30, 0.08);
 }
 
@@ -52,6 +54,8 @@
     --c-ski-strength: 24 178 102;
     --c-ski-power: 120 140 240;
     --c-ski-endurance: 224 146 40;
+    --c-streak: 255 150 50;
+    --c-freeze: 96 168 250;
     --shadow-card: none;
   }
 }
@@ -136,5 +140,44 @@ input[type="number"] {
   .demo-flip {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* Snore tab: the streak flame flickers gently. */
+@keyframes flameFlicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.04, 0.97) rotate(-2deg);
+  }
+  60% {
+    transform: scale(0.97, 1.04) rotate(2deg);
+  }
+}
+.flame-flicker {
+  transform-origin: 50% 90%;
+  animation: flameFlicker 1.6s ease-in-out infinite;
+}
+/* The rep pacer's ring pulses on every beat. */
+@keyframes beatPulse {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.beat-pulse {
+  animation: beatPulse 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame-flicker,
+  .beat-pulse {
+    animation: none;
   }
 }

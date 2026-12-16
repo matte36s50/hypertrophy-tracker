@@ -44,6 +44,8 @@ import {
   toDateKey,
 } from "@/lib/ski/program";
 import { DAY_KIND_LABELS } from "@/lib/ski/sessions";
+import { computeStreak } from "@/lib/snore/program";
+import { FlameGlyph } from "@/components/snore/StreakParts";
 
 // Describes which set the logging sheet is currently editing/adding.
 interface SheetTarget {
@@ -265,6 +267,7 @@ export default function TodayPage() {
       </div>
 
       {data.ski && <SkiTodayCard />}
+      {data.snore && <SnoreTodayCard />}
 
       {/* Session progress card */}
       <Card className="mb-3.5">
@@ -635,6 +638,47 @@ function SkiTodayCard() {
           {morning
             ? "Rate your knee this morning"
             : `${DAY_KIND_LABELS[kind]}${done ? " · done ✓" : ""}`}
+        </span>
+      </span>
+      <IconChevron s={15} />
+    </button>
+  );
+}
+
+// Snore training nudge: today's sessions and the streak at stake.
+function SnoreTodayCard() {
+  const { data } = useAppData();
+  const router = useRouter();
+  const program = data.snore!;
+  const s = computeStreak(program, toDateKey(new Date()));
+  const left = s.todayGoal - s.todayCount;
+  return (
+    <button
+      type="button"
+      onClick={() => router.push(s.todayDone ? "/snore" : "/snore/session")}
+      className="press mb-3.5 flex w-full items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 text-left shadow-card"
+    >
+      <span
+        className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full ${
+          s.todayDone ? "bg-streak/15 text-streak" : "bg-surface-3 text-text-3"
+        }`}
+      >
+        <FlameGlyph s={18} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12px] font-bold uppercase tracking-[0.05em] text-accent-text">
+          Snore training · {s.current}{"-\u2060"}day streak
+        </span>
+        <span
+          className={`block text-[15px] font-extrabold ${
+            s.atRisk ? "text-streak" : "text-text"
+          }`}
+        >
+          {s.todayDone
+            ? s.todayGoal === 1
+              ? "Today’s session done ✓"
+              : "Both sessions done ✓"
+            : `${s.todayCount} of ${s.todayGoal} today · ${left === 1 ? "1 session" : `${left} sessions`} to go`}
         </span>
       </span>
       <IconChevron s={15} />
